@@ -13,12 +13,6 @@ import { DEFAULT_PALETTE } from './utils/palette.js'
 import { EMPTY_DETAILS } from './data/detailOptions.js'
 import AtelierHero from './components/AtelierHero.jsx'
 
-const MEMBER_CONFIG = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || '',
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || '',
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || '',
-  appId: import.meta.env.VITE_FIREBASE_APP_ID || '',
-}
 const STEPS = [
   { id: 'intro',   label: '關於 AI', en: 'ABOUT AI' },
   { id: 'subject', label: '主體', en: 'SUBJECT' },
@@ -42,7 +36,7 @@ export default function App() {
   const [palette, setPalette] = useState(DEFAULT_PALETTE)
   const [product, setProduct] = useState(null)
   const [showSaved, setShowSaved] = useState(false)
-  const member = useMember(MEMBER_CONFIG)
+  const member = useMember()
   const [localPrompts, setLocalPrompts] = useState(() => {
     try {
       const stored = JSON.parse(localStorage.getItem('savedPrompts') || '[]')
@@ -52,7 +46,7 @@ export default function App() {
   const [localError, setLocalError] = useState('')
   const [importNotice, setImportNotice] = useState('')
   const savedPrompts = member.user ? member.favorites : localPrompts
-  useEffect(() => { setImportNotice(''); setLocalError('') }, [member.user?.uid])
+  useEffect(() => { setImportNotice(''); setLocalError('') }, [member.user?.session])
 
   useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }) }, [step])
 
@@ -81,7 +75,7 @@ export default function App() {
   }
   const importLocal = async () => {
     setImportNotice('')
-    if (await member.importPrompts(localPrompts)) setImportNotice('本機收藏已匯入目前帳號；原本的本機收藏仍保留。')
+    if (await member.importPrompts(localPrompts)) setImportNotice('本機收藏已匯入目前帳號，原本的本機收藏仍保留。')
   }
 
   useEffect(() => {
@@ -105,9 +99,10 @@ export default function App() {
       <a className="skip-to-content" href="#lesson-content">跳至教材內容</a>
       {showSaved && (
         <SavedPromptsPage
+          key={member.user?.session || 'guest'}
           userPrompts={savedPrompts}
           storageLabel={member.user ? '帳號收藏（雲端）' : '本機收藏（此瀏覽器）'}
-          busy={member.busy || Boolean(member.user && !member.cloudReady)}
+          busy={!member.authReady || member.busy || Boolean(member.user && !member.cloudReady)}
           error={member.error || localError}
           onDelete={deletePrompt}
           onClose={() => setShowSaved(false)}
@@ -197,7 +192,7 @@ export default function App() {
             selection={selection}
             onPrev={prev}
             onSave={savePrompt}
-            accountKey={member.user?.uid || 'guest'}
+            accountKey={member.user?.session || 'guest'}
             storageLabel={member.user ? '帳號' : '本機'}
           />
         )}

@@ -8,3 +8,5 @@
 .member-controls [role=alert] { margin-top: .75rem; color: #a21919; }
 .saved-storage-label { padding: 0 1.5rem; font-size: .875rem; color: #59554e; }
 @media(max-width:700px) { .member-controls { margin: .75rem 1rem; } }
+.codinglu-dialog { margin: auto; }
+.codinglu-dialog::backdrop { background: rgb(22 32 51 / 42%); }

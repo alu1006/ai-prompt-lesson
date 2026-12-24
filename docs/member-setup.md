@@ -1,45 +1,17 @@
-# Google 登入與私人收藏設定
+# AI 藝術提示詞實驗室的會員與收藏
 
-此文件的 Firestore 規則、Firebase CLI 與主站測試指令以 `alu1006/codinglu-next` 為準；本 repo 的前端在 `web/`，測試與建置使用 `cd web && npm test && npm run build`。
+正式站 https://ai-prompt-lesson.codinglu.tw/ 使用 https://codinglu.tw 的會員面板。第一次點「登入 CodingLu」會開啟面板，接著點「使用 Google 登入」。在同一瀏覽器已登入主站時會直接看到帳號名稱。點「登出」後在面板選「登出 CodingLu」，已串接的網站也會登出。
 
-目前程式已備妥，但尚未連接 Firebase 專案。缺少設定時不發出登入／資料請求，也不顯示雲端儲存成功；提示詞工具繼續提供原本的本機收藏。
+## 維護
 
-## 需要站主完成的一次設定
+- 主站 `alu1006/codinglu-next` 的 `public/member-tools.json` 只登記完整的 HTTPS 來源。主站同時部署 `member-client.js`、`member-panel.html`、`member-panel.js`、`prompt-favorites.mjs`、`prompt-model.mjs`。先更新主站，再發布本專案。
+- 主站在自己的來源內以 Firebase 取得身份，Firestore 規則繼續限制只有本人可以操作 `users/{uid}/favorites/{id}`。工具接收顯示名稱、臨時面板識別碼與目前帳號的收藏。Google 或 Firebase 的登入憑證不會傳給子站。
+- 工具沿用原本的收藏資料。訪客資料保存在本機 `savedPrompts`。登入後只顯示目前帳號的收藏，切換帳號會清空原畫面並中止尚未送出的匯入。要將本機收藏複製進目前帳號，請使用「匯入本機」並核對帳號。既有資料會保留，重複內容不會覆寫。
+- 舊版 Vercel 的 `VITE_FIREBASE_API_KEY`、`VITE_FIREBASE_AUTH_DOMAIN`、`VITE_FIREBASE_PROJECT_ID` 和 `VITE_FIREBASE_APP_ID` 目前僅供清除本子站舊版獨立登入。這些變數必須維持為原有公開 Web 設定。不要放入服務帳號私鑰。先前已開啟的舊版分頁應重新整理。
+- 本機與預覽網域無法存取正式站收藏，可用本機收藏測試畫面。正式站若顯示連線失敗，可檢查主站來源登記、面板 CSP、JavaScript 資源、瀏覽器的彈出視窗與儲存限制。
 
-1. 在 https://console.firebase.google.com/ 建立專案，新增 Web App；不需開啟 Analytics。
-2. Authentication → Sign-in method 啟用 Google，選擇專案支援電子郵件。
-3. Authentication → Settings → Authorized domains 加入 `codinglu.tw`、`www.codinglu.tw`、`ai-prompt-lesson.codinglu.tw`。本機測試再加入 `localhost`。
-4. 建立 Cloud Firestore **Standard / Native mode** 的 `(default)` 資料庫，使用正式模式。選擇合適區域後不任意更換。不要使用測試模式的公開規則。
-5. 將本 repo 的 `firestore.rules` 完整貼入 Firestore → Rules 並發布；或以 Firebase CLI `firebase deploy --only firestore:rules --project <你的 projectId>`。規則只允許本人讀寫 `users/{uid}/favorites/{id}`。
-6. 取得 Project settings → Your apps 的 Web 設定（`apiKey`、`authDomain`、`projectId`、`appId`）。這些是公開 Web 設定，不是服務帳戶私鑰；請勿提供 service account JSON。
-7. 主站 Vercel 的 Production 設定四個變數：`NEXT_PUBLIC_FIREBASE_API_KEY`、`NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`、`NEXT_PUBLIC_FIREBASE_PROJECT_ID`、`NEXT_PUBLIC_FIREBASE_APP_ID`，再重新部署。Preview 若需測試須另設定及授權網域。
-8. 提示詞工具 Vercel `ai-prompt-lesson` 專案的 Production Environment Variables 設定對應 `VITE_FIREBASE_API_KEY`、`VITE_FIREBASE_AUTH_DOMAIN`、`VITE_FIREBASE_PROJECT_ID`、`VITE_FIREBASE_APP_ID`。使用同一組 Firebase 專案，重新部署 Vercel。現有 GitHub Pages workflow 並非目前正式網站的部署來源。
+## 驗收
 
-不需伺服器私鑰，不需分享 Google 密碼。設定好公開 Web config 後即可讓此 chat 協助接續部署；登入時由站主自行在 Google 視窗操作。
-
-## 行為
-
-- 主站 `/account` 顯示 Google 登入、私人收藏、中英文複製與移除。
-- 提示詞工具未登入沿用 `savedPrompts` 本機資料；登入後只讀目前帳號的雲端資料。切換帳號／登出立即清空舊帳號畫面及取消舊訂閱。
-- 同一 Firebase 專案內相同 Google 帳號共用收藏；不同網域的 Firebase Auth 登入狀態不共用，各自首次登入，沒有自製跨域 token 傳遞。
-- 本機收藏不自動併入帳號。按「匯入本機…」才複製到目前帳號；保留本機原檔，不會刪除或移轉原資料。
-- SHA-256(中英文內容) 做文件 id，同內容匯入可重試，不覆寫既有收藏；時間由伺服器產生。
-- 雲端只保存標題、中英文文字、標籤、來源及建立時間。圖片、完整 selection、Google token 不寫入收藏。
-- 網路／權限失敗顯示錯誤，不標示已收藏；收藏權限以 Firestore 規則驗證，前端 uid 並非安全邊界。
-
-## 維護與測試
-
-`src/lib/account/model.mjs`、`useMember.jsx` 與 ai-prompt-lesson `web/src/account/` 的同名檔案需同步；資料格式 v1，兩站使用相同規則。
-
-```sh
-npm run test:members
-npx firebase emulators:exec --only firestore --project demo-codinglu-members 'node --test tests/firestore-rules.test.mjs'
-npm run build -- --webpack
-```
-
-Emulator 測試需要 Java 21。驗證匿名拒絕、不同帳號隔離、本人讀寫、資料限制、不可覆寫與匯入去重。本機模型／Emulator 通過不等同真實 Google 登入通過；正式服務設定後需由站主用兩個 Google 帳號實測：登入→收藏→主站讀取→切換帳號→確認隔離→登出。
-
-官方參考：
-- https://firebase.google.com/docs/auth/web/google-signin
-- https://firebase.google.com/docs/auth/web/auth-state-persistence
-- https://firebase.google.com/docs/firestore/security/rules-conditions
+1. 在本專案 `web/` 執行 `npm ci`、`npm test` 和 `npm run build`。
+2. 在主站執行 `node --test tests/prompt-favorites.test.mjs tests/shared-member-client.test.mjs`。
+3. 用測試帳號分別從主站與本工具登入、重整及登出，檢查另一分頁是否同步。用專用測試資料檢查跨分頁讀取、儲存、匯入去重、移除、斷線提示與切換帳號後的隔離。
