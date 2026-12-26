@@ -124,6 +124,8 @@ body { background: var(--paper); }
 .atelier-footer { background: var(--lime); border-top: 2px solid var(--ink); padding: 30px 4vw; }
 .footer-signature { font-size: 15px; font-weight: 900; letter-spacing: 0; }
 .footer-signature small, .footer-colophon { color: #475137; font-size: 10px; letter-spacing: .02em; }
+.footer-signature a { color: inherit; font: 700 13px/1.6 var(--sans); text-underline-offset: 3px; }
+.intro-note p { margin-top: .5em; }
 .atelier-footer nav button { font-size: 12px; font-weight: 800; color: #36402d; }
 .atelier-footer nav button[aria-current=step] { border-bottom: 2px solid var(--ink); }
 @media (max-width: 1000px) {

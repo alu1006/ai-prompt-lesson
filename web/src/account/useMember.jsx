@@ -2,10 +2,11 @@ import { useSyncExternalStore } from 'react'
 import { createMemberStore } from './memberStore.js'
 
 // Install one subscription for the lifetime of the persistent member frame.
-const store = createMemberStore(window.CodingLuMember)
+const store = createMemberStore(import.meta.env.SSR ? undefined : window.CodingLuMember)
+const initialMember = { configured: true, authReady: false, user: null }
 
 export function useMember() {
-  return useSyncExternalStore(store.subscribe, store.getSnapshot)
+  return useSyncExternalStore(store.subscribe, store.getSnapshot, () => initialMember)
 }
 
 // Old versions created an independent login on the AI subdomain. Retire only
@@ -32,6 +33,6 @@ async function retireLegacyLogin() {
     await deleteApp(app)
   }
 }
-retireLegacyLogin().catch(() => {
+if (!import.meta.env.SSR) retireLegacyLogin().catch(() => {
   // The old subdomain session is never used, including if storage is blocked.
 })

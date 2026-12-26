@@ -63,6 +63,11 @@ export default function IntroStep({ onNext }) {
               </div>
             </div>
             <div className="intro-note">
+              <h3>AI 繪圖提示詞怎麼寫？</h3>
+              <p>先寫「一隻橘貓」，再試「一隻橘貓趴在窗台，背後是下雨的街道，用水彩畫出傍晚的暖光」。接著只把水彩換成剪紙，觀察輪廓與陰影的變化。</p>
+              <p>你可以在這裡選主體、風格、細節與用途，再將組合好的中英文提示詞帶到 ChatGPT 或 Gemini 試畫。</p>
+            </div>
+            <div className="intro-note">
               <strong>常見工具：</strong> DALL-E 3（OpenAI）、Midjourney、Stable Diffusion、Adobe Firefly
             </div>
             <div className="intro-qr-block">

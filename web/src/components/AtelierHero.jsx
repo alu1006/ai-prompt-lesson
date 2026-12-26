@@ -4,7 +4,7 @@ export default function AtelierHero({ onBegin }) {
       <span className="quirky-kicker">PROMPT PLAYGROUND / 怪點子實驗室</span>
       <h2 id="atelier-title">你的怪點子，<br /><em>今天出道。</em></h2>
       <p className="quirky-hero-lead">不怕怪，只怕說不清楚。</p>
-      <p>挑主體、混風格、加細節，<br />把腦袋裡的奇怪畫面變成 AI 看得懂的提示詞。</p>
+      <p>挑主體、混風格、加細節，<br />把腦袋裡的奇怪畫面寫成中英文 AI 繪圖提示詞。</p>
       <button type="button" className="quirky-start" onClick={onBegin}>開玩！製作 Prompt <span aria-hidden="true">↗</span></button>
       <div className="quirky-stats"><span><b>100</b> 種風格</span><span><b>120</b> 個主體</span><span><b>144</b> 個細節</span></div>
     </div>
